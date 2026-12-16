@@ -35,6 +35,9 @@ def clear_cart_count(login_manager):
 
 
 def update_website_context(context):
+	context["app_name"] = "ESAFE Ecommerce Solution"
+	context["brand_html"] = "ESAFE Ecommerce Solution"
+	context["footer_powered"] = "Developed and Maintained by Esafe Solutions"
 	cart_enabled = is_cart_enabled()
 	context["shopping_cart_enabled"] = cart_enabled
 

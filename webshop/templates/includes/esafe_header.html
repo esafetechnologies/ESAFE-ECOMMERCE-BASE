@@ -1,0 +1,11 @@
+<header class="esafe-header">
+	<a class="esafe-brand" href="/store" aria-label="{{ _('ESAFE home') }}"><strong>ESAFE<span>.</span></strong><span class="esafe-brand-caption">Ecommerce<br>Solution</span></a>
+	<nav aria-label="{{ _('Store navigation') }}" class="esafe-nav">
+		<a href="/all-products">{{ _('Shop') }}</a>
+		<a href="/shop-by-category">{{ _('Categories') }}</a>
+	</nav>
+	<div class="esafe-header-actions">
+		<a class="esafe-button esafe-button-outline esafe-account" href="{{ '/shop-login' if is_guest else '/me' }}">{{ _('Sign in') if is_guest else _('My account') }}</a>
+		<a class="esafe-button" href="/checkout">{{ _('Cart') }}</a>
+	</div>
+</header>

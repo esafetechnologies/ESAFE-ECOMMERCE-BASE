@@ -1,20 +1,23 @@
 from . import __version__ as _version
 
 app_name = "webshop"
-app_title = "Webshop"
-app_publisher = "Frappe Technologies Pvt. Ltd."
-app_description = "Open Source eCommerce Platform"
-app_email = "contact@frappe.io"
+app_title = "ESAFE Ecommerce Solution"
+app_publisher = "Esafe Solutions"
+app_description = "ESAFE Ecommerce Solution. Developed and Maintained by Esafe Solutions"
+app_email = ""
 app_license = "GNU General Public License (v3)"
 app_version = _version
 
 required_apps = ["payments", "erpnext"]
+
+home_page = "store"
 
 web_include_css = "webshop-web.bundle.css"
 
 web_include_js = "web.bundle.js"
 
 after_install = "webshop.setup.install.after_install"
+after_migrate = ["webshop.setup.storefront.configure_storefront"]
 on_logout = "webshop.webshop.shopping_cart.utils.clear_cart_count"
 on_session_creation = [
 	"webshop.webshop.utils.portal.update_debtors_account",

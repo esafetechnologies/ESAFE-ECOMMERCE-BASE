@@ -28,7 +28,7 @@ frappe.ui.form.on("Website Item", {
 		);
 
 		frm.add_custom_button(
-			__("Webshop Settings"),
+			__("ESAFE Ecommerce Settings"),
 			function () {
 				frappe.set_route("Form", "Webshop Settings");
 			},

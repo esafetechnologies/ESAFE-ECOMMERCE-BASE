@@ -1,0 +1,16 @@
+{% macro address_fields(prefix, address, countries, _) %}
+<div class="esafe-form-grid">
+	{% for field, label, autocomplete, required, wide in [
+		('address_title', _('Full name or address label'), 'name', true, true),
+		('address_line1', _('Street address'), 'address-line1', true, true),
+		('address_line2', _('Apartment, suite, etc. (optional)'), 'address-line2', false, true),
+		('city', _('City'), 'address-level2', true, false),
+		('state', _('State / province'), 'address-level1', false, false),
+		('pincode', _('Postal code'), 'postal-code', false, false),
+		('phone', _('Phone number'), 'tel', true, false)
+	] %}
+	<label class="esafe-field {{ 'esafe-field-wide' if wide else '' }}" for="{{ prefix }}-{{ field }}">{{ label }}{{ ' *' if required else '' }}<input id="{{ prefix }}-{{ field }}" name="{{ prefix }}-{{ field }}" type="{{ 'tel' if field == 'phone' else 'text' }}" autocomplete="{{ prefix }} {{ autocomplete }}" value="{{ address.get(field, '') | e }}" {% if required %}required{% endif %} maxlength="{{ 140 if field != 'phone' else 40 }}"></label>
+	{% endfor %}
+	<label class="esafe-field esafe-field-wide" for="{{ prefix }}-country">{{ _('Country') }} *<select id="{{ prefix }}-country" name="{{ prefix }}-country" autocomplete="{{ prefix }} country-name" required><option value="">{{ _('Select country') }}</option>{% for country in countries %}<option value="{{ country | e }}" {% if country == address.get('country') %}selected{% endif %}>{{ country | e }}</option>{% endfor %}</select></label>
+</div>
+{% endmacro %}

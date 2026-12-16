@@ -1,0 +1,18 @@
+{% extends "templates/web.html" %}
+{% block navbar %}{% endblock %}
+{% block footer %}{% endblock %}
+{% block page_content %}
+<link rel="stylesheet" href="/assets/webshop/css/esafe.css">
+<div class="esafe-shell">
+	{% include "webshop/templates/includes/esafe_header.html" %}
+	<main class="esafe-auth">
+		<div class="esafe-auth-story"><h1>{{ _('A little less effort.') }}<br>{{ _('A lot more you.') }}</h1><p>{{ _('One account for your favorites, your orders, and your next great find.') }}</p><a href="/all-products">{{ _('Keep browsing') }}</a></div>
+		<section class="esafe-auth-panel" aria-labelledby="login-title"><h2 id="login-title">{{ _('Welcome to ESAFE') }}</h2><p>{{ _('Sign in to pick up where you left off.') }}</p>
+		{% if google_login %}<a class="esafe-button esafe-google" href="{{ google_login.auth_url | e }}"><span aria-hidden="true">G</span>{{ _('Continue with Google') }}</a><p class="esafe-fine-print">{{ _('Use your Google account. No extra password to remember.') }}</p>{% endif %}
+		<a class="esafe-button esafe-button-outline esafe-full" href="{{ email_login_url | e }}">{{ _('Continue with email') }}</a>
+		<p class="esafe-fine-print">{{ _('Your account and checkout are handled securely by this store.') }}</p>
+		</section>
+	</main>
+	{% include "webshop/templates/includes/esafe_footer.html" %}
+</div>
+{% endblock %}

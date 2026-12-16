@@ -79,12 +79,14 @@ $.extend(shopping_cart, {
 
 	update_cart: function (opts) {
 		if (frappe.session.user === "Guest") {
-			if (localStorage) {
-				localStorage.setItem("last_visited", window.location.pathname);
-			}
-			frappe.call("webshop.webshop.api.get_guest_redirect_on_action").then((res) => {
-				window.location.href = res.message || "/login";
-			});
+			let destination = "/checkout";
+			try {
+				sessionStorage.setItem("esafe_pending_cart", JSON.stringify({
+					item_code: opts.item_code, qty: opts.qty, additional_notes: opts.additional_notes,
+				}));
+				destination = "/store?resume-cart=1";
+			} catch (_) { /* Sign-in still works when browser storage is blocked. */ }
+			window.location.href = "/shop-login?redirect-to=" + encodeURIComponent(destination);
 		} else {
 			shopping_cart.freeze();
 			return frappe.call({
@@ -98,6 +100,7 @@ $.extend(shopping_cart, {
 					with_items: opts.with_items || 0,
 				},
 				btn: opts.btn,
+				error: function () { shopping_cart.unfreeze(); },
 				callback: function (r) {
 					shopping_cart.unfreeze();
 					shopping_cart.set_cart_count(true);

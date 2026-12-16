@@ -1,6 +1,7 @@
 import frappe
 from erpnext.accounts.doctype.payment_request.payment_request import (
 	PaymentRequest as OriginalPaymentRequest,
+	get_gateway_details,
 )
 from frappe.utils import get_url
 
@@ -42,9 +43,8 @@ class PaymentRequest(OriginalPaymentRequest):
 
 	@staticmethod
 	def get_gateway_details(args):
-		if args.order_type != "Shopping Cart":
-			return super().get_gateway_details(args)
-
-		cart_settings = frappe.get_doc("Webshop Settings")
-		gateway_account = cart_settings.payment_gateway_account
-		return super().get_payment_gateway_account(gateway_account)
+		args = frappe._dict(args)
+		if args.order_type == "Shopping Cart":
+			cart_settings = frappe.get_cached_doc("Webshop Settings")
+			args.payment_gateway_account = cart_settings.payment_gateway_account
+		return get_gateway_details(args)

@@ -24,6 +24,7 @@ def get_context(context):
 	)
 
 	context.enabled_checkout = frappe.get_doc("Webshop Settings").enable_checkout
+	context.esafe_payment_gateway = frappe.get_cached_value("Webshop Settings", None, "payment_gateway_account")
 
 	default_print_format = frappe.db.get_value(
 		"Property Setter",

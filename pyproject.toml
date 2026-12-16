@@ -1,9 +1,10 @@
 [project]
 name = "webshop"
 authors = [
-    { name = "Frappe Technologies Pvt. Ltd.", email = "contact@frappe.io"}
+    { name = "Esafe Solutions" }
 ]
-description = "Open Source eCommerce Platform"
+maintainers = [{ name = "Esafe Solutions" }]
+description = "ESAFE Ecommerce Solution. Developed and Maintained by Esafe Solutions"
 requires-python = ">=3.14"
 readme = "README.md"
 dynamic = ["version"]
@@ -13,9 +14,9 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://frappe.io/webshop"
-Repository = "https://github.com/frappe/webshop.git"
-"Bug Reports" = "https://github.com/frappe/webshop/issues"
+Homepage = "https://github.com/esafetechnologies/ESAFE-ECOMMERCE-BASE"
+Repository = "https://github.com/esafetechnologies/ESAFE-ECOMMERCE-BASE.git"
+"Bug Reports" = "https://github.com/esafetechnologies/ESAFE-ECOMMERCE-BASE/issues"
 
 [build-system]
 requires = ["flit_core >=3.4,<4"]

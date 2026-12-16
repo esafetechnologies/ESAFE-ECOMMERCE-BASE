@@ -1,0 +1,43 @@
+{% extends "templates/web.html" %}
+{% from "webshop/templates/includes/esafe_address_fields.html" import address_fields %}
+{% block navbar %}{% endblock %}
+{% block footer %}{% endblock %}
+{% block page_content %}
+<link rel="stylesheet" href="/assets/webshop/css/esafe.css">
+<div class="esafe-shell">
+	{% include "webshop/templates/includes/esafe_header.html" %}
+	<main>
+		<div class="esafe-checkout-heading"><h1>{{ _('Checkout, made simple.') }}</h1><p>{{ _('Delivery details, order review, then payment. All in one place.') }}</p></div>
+		{% if not cart_settings.enabled or not cart_settings.enable_checkout %}
+		<div class="esafe-empty"><h2>{{ _('Let’s find the right option for you.') }}</h2><p>{{ _('Online checkout is currently unavailable. You can review your cart or contact the store.') }}</p><a class="esafe-button" href="/cart">{{ _('Review cart') }}</a></div>
+		{% elif not doc.items %}
+		<div class="esafe-empty"><h2>{{ _('Your next find starts here.') }}</h2><p>{{ _('Your cart is empty. Explore the collection to get started.') }}</p><a class="esafe-button" href="/all-products">{{ _('Explore the collection') }}</a></div>
+		{% else %}
+		<div class="esafe-checkout-grid">
+		<section class="esafe-checkout-panel"><h2>{{ _('Delivery details') }}</h2><p class="esafe-fine-print">{{ _('Required fields are marked with *. Your details are saved to your account.') }}</p>
+			{% if checkout_ready %}<p class="esafe-saved">{{ _('Your saved details are ready. Review your order or update your address below.') }}</p>{% endif %}
+			<form id="esafe-checkout-form">
+				{{ address_fields('shipping', shipping, countries, _) }}
+				<label class="esafe-check"><input id="esafe-same-billing" type="checkbox" {% if same_billing %}checked{% endif %}><span>{{ _('Use this address for billing too') }}</span></label>
+				<fieldset id="esafe-billing" class="esafe-billing" {% if same_billing %}hidden disabled{% endif %}><legend>{{ _('Billing details') }}</legend>{{ address_fields('billing', billing, countries, _) }}</fieldset>
+				{% if shipping_rules %}<label class="esafe-field">{{ _('Shipping method') }}<select name="shipping_rule">{% for rule in shipping_rules %}<option value="{{ rule[0] | e }}" {% if rule[0] == doc.shipping_rule %}selected{% endif %}>{{ rule[1] | e }}</option>{% endfor %}</select></label><p class="esafe-fine-print">{{ _('Shipping methods and totals are updated when you save your address.') }}</p>{% endif %}
+				<p id="esafe-address-error" class="esafe-error" role="alert"></p>
+				<button type="submit" class="esafe-button esafe-full">{{ _('Save details & review totals') }}</button>
+			</form>
+		</section>
+		<aside class="esafe-checkout-panel esafe-summary"><h2>{{ _('Your order') }}</h2>
+			{% for item in doc.items %}<div class="esafe-summary-item">{% if item.thumbnail or item.website_image %}<img src="{{ (item.thumbnail or item.website_image) | e }}" alt="" width="64" height="64">{% endif %}<div><h3>{{ (item.web_item_name or item.item_name) | e }}</h3><p>{{ _('Quantity') }}: {{ item.qty }}</p></div><strong>{{ item.get_formatted('amount') }}</strong></div>{% endfor %}
+			<a class="esafe-product-link esafe-fine-print" href="/cart">{{ _('Edit items or apply a coupon') }}</a>
+			<div class="esafe-totals"><div><span>{{ _('Subtotal') }}</span><span>{{ doc.get_formatted('net_total') }}</span></div>{% for tax in doc.taxes %}{% if tax.tax_amount %}<div><span>{{ tax.description | e }}</span><span>{{ tax.get_formatted('tax_amount') }}</span></div>{% endif %}{% endfor %}{% if doc.discount_amount %}<div><span>{{ _('Discount') }}</span><span>−{{ doc.get_formatted('discount_amount') }}</span></div>{% endif %}<div class="esafe-total"><span>{{ _('Total') }}</span><span>{{ doc.get_formatted('grand_total') }}</span></div></div>
+			{% if doc.terms %}<details><summary>{{ _('Terms and conditions') }}</summary><div class="esafe-terms">{{ doc.terms }}</div></details><label class="esafe-check"><input type="checkbox" id="esafe-accept-terms"><span>{{ _('I accept the terms and conditions') }}</span></label>{% endif %}
+			<p id="esafe-order-error" class="esafe-error" role="alert"></p>
+			<button id="esafe-place-order" type="button" class="esafe-button esafe-full" {% if not checkout_ready %}disabled{% endif %}>{{ _('Place order') }}</button>
+			<p class="esafe-fine-print">{{ _('Save your details first. After placing your order, you can continue to the available payment options on your order page.') }}</p>
+		</aside>
+		</div>
+		{% endif %}
+	</main>
+	{% include "webshop/templates/includes/esafe_footer.html" %}
+</div>
+<script src="/assets/webshop/js/esafe_checkout.js" defer></script>
+{% endblock %}

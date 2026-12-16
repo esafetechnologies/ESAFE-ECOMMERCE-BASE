@@ -38,7 +38,7 @@
 			<div class="page-header-actions-block" data-html-block="header-actions">
 				<p>
 					{% if enabled_checkout and (doc.doctype != "Sales Invoice" or doc.outstanding_amount > 0) %}
-					<a href="/api/method/erpnext.accounts.doctype.payment_request.payment_request.make_payment_request?dn={{ doc.name }}&dt={{ doc.doctype }}&submit_doc=1&order_type=Shopping Cart"
+						<a href="/api/method/erpnext.accounts.doctype.payment_request.payment_request.make_payment_request?dn={{ doc.name | urlencode }}&dt={{ doc.doctype | urlencode }}&submit_doc=1&order_type=Shopping%20Cart{% if esafe_payment_gateway %}&payment_gateway_account={{ esafe_payment_gateway | urlencode }}{% endif %}"
 						class="btn btn-primary btn-sm" id="pay-for-order">
 						{{ _("Pay") }} {{doc.get_formatted("grand_total") }}
 					</a>

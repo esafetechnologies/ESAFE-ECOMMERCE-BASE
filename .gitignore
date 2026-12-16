@@ -62,3 +62,4 @@ latest_updates.json
 webshop/docs/current
 webshop/public/dist
 .backportrc.json
+.esafe-qa/

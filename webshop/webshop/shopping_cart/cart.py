@@ -123,6 +123,10 @@ def get_billing_addresses(party=None):
 def place_order():
 	quotation = _get_cart_quotation()
 	cart_settings = frappe.get_cached_doc("Webshop Settings")
+	if not cart_settings.enabled or not cart_settings.enable_checkout:
+		frappe.throw(_("Online checkout is not available."))
+	if not quotation.items:
+		frappe.throw(_("Your cart is empty."))
 	quotation.company = cart_settings.company
 
 	quotation.flags.ignore_permissions = True
@@ -235,7 +239,7 @@ def update_cart(item_code, qty, additional_notes=None, with_items=False):
 			),
 		}
 	else:
-		return {"name": quotation.name}
+		return {"name": quotation.name if quotation else None}
 
 
 @frappe.whitelist()
@@ -249,8 +253,14 @@ def get_shopping_cart_menu(context=None):
 @frappe.whitelist()
 def add_new_address(doc):
 	doc = frappe.parse_json(doc)
-	doc.update({"doctype": "Address"})
-	address = frappe.get_doc(doc)
+	party = get_party()
+	fields = (
+		"address_title", "address_type", "address_line1", "address_line2",
+		"city", "state", "country", "pincode", "phone",
+	)
+	address = frappe.new_doc("Address")
+	address.update({field: doc.get(field) for field in fields})
+	address.append("links", {"link_doctype": party.doctype, "link_name": party.name})
 	address.save(ignore_permissions=True)
 
 	return address
@@ -298,6 +308,10 @@ def get_terms_and_conditions(terms_name):
 
 @frappe.whitelist()
 def update_cart_address(address_type, address_name):
+	if address_type.lower() not in ("billing", "shipping"):
+		frappe.throw(_("Please select a valid address type."))
+	if address_name not in {address.name for address in get_address_docs()}:
+		frappe.throw(_("This address does not belong to your account."), frappe.PermissionError)
 	quotation = _get_cart_quotation()
 	address_doc = frappe.get_doc("Address", address_name).as_dict()
 	address_display = get_address_display(address_doc)
@@ -690,27 +704,28 @@ def apply_shipping_rule(shipping_rule):
 
 
 def _apply_shipping_rule(party=None, quotation=None, cart_settings=None):
-	if not quotation.shipping_rule:
-		shipping_rules = get_shipping_rules(quotation, cart_settings)
-
-		if not shipping_rules:
-			return
-
-		elif quotation.shipping_rule not in shipping_rules:
-			quotation.shipping_rule = shipping_rules[0]
+	shipping_rules = get_shipping_rules(quotation, cart_settings)
+	if quotation.shipping_rule not in shipping_rules:
+		quotation.shipping_rule = shipping_rules[0] if shipping_rules else None
 
 	if quotation.shipping_rule:
 		quotation.run_method("apply_shipping_rule")
-		quotation.run_method("calculate_taxes_and_totals")
+	# Taxes are rebuilt by set_taxes even when no shipping rule applies.
+	quotation.run_method("calculate_taxes_and_totals")
 
 
 def get_applicable_shipping_rules(party=None, quotation=None):
 	shipping_rules = get_shipping_rules(quotation)
 
 	if shipping_rules:
-		rule_label_map = frappe.db.get_values("Shipping Rule", shipping_rules, "label")
+		rule_label_map = {
+			row.name: row.label
+			for row in frappe.get_all(
+				"Shipping Rule", filters={"name": ["in", shipping_rules]}, fields=["name", "label"]
+			)
+		}
 		# we need this in sorted order as per the position of the rule in the settings page
-		return [[rule, rule] for rule in shipping_rules]
+		return [[rule, rule_label_map.get(rule) or rule] for rule in shipping_rules]
 
 
 def get_shipping_rules(quotation=None, cart_settings=None):

@@ -13,6 +13,9 @@ def after_install():
 	remove_ecommerce_settings_doctype()
 	add_custom_fields()
 	navbar_add_products_link()
+	from webshop.setup.storefront import configure_storefront
+
+	configure_storefront()
 	say_thanks()
 
 
@@ -213,7 +216,7 @@ def navbar_add_products_link():
 
 
 def say_thanks():
-	click.secho("Thank you for installing Frappe Webshop!", color="green")
+	click.secho("Thank you for installing ESAFE Ecommerce Solution!", color="green")
 
 
 patches = [

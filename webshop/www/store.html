@@ -1,0 +1,45 @@
+{% extends "templates/web.html" %}
+{% block navbar %}{% endblock %}
+{% block footer %}{% endblock %}
+{% block page_content %}
+<link rel="stylesheet" href="/assets/webshop/css/esafe.css">
+<div class="esafe-shell">
+	{% include "webshop/templates/includes/esafe_header.html" %}
+	<main id="main-content">
+		<section class="esafe-hero" aria-labelledby="hero-title">
+			<div class="esafe-hero-copy">
+				<h1 id="hero-title">{{ _('Good finds.') }}<br>{{ _('Easy shopping.') }}</h1>
+				<p>{{ _('Discover your next everyday essential. Browse the collection, sign in, and make it yours.') }}</p>
+				<div class="esafe-actions"><a class="esafe-button" href="/all-products">{{ _('Explore the collection') }}</a><a class="esafe-button esafe-button-outline" href="/shop-by-category">{{ _('Browse categories') }}</a></div>
+			</div>
+			<img class="esafe-hero-image" src="/assets/webshop/images/esafe-hero.png" alt="{{ _('Everyday essentials arranged on blue studio display blocks') }}" width="1536" height="1024" fetchpriority="high">
+		</section>
+		<section class="esafe-collection" aria-labelledby="collection-title">
+			<div class="esafe-section-heading"><h2 id="collection-title">{{ _('Explore the collection') }}</h2><a href="/all-products">{{ _('View all products') }}</a></div>
+			{% if products %}
+			<div class="esafe-products">
+				{% for product in products %}
+				<article class="esafe-product">
+					<a class="esafe-product-media" href="/{{ product.route | e }}">
+						{% if product.website_image %}<img src="{{ product.website_image | e }}" alt="{{ product.web_item_name | e }}" loading="lazy" width="400" height="400">{% else %}<span>{{ _('Discover this product') }}</span>{% endif %}
+					</a>
+					<p class="esafe-product-category">{{ product.item_group | e }}</p>
+					<h3><a href="/{{ product.route | e }}">{{ (product.web_item_name or product.item_name) | e }}</a></h3>
+					{% if product.formatted_price %}<p class="esafe-price">{{ product.formatted_price }}</p>{% endif %}
+					{% if store_settings.enabled and not product.has_variants and (store_settings.allow_items_not_in_stock or not store_settings.show_stock_availability or product.in_stock or product.on_backorder) %}
+					<button type="button" class="esafe-button esafe-button-outline esafe-add-to-cart" data-item-code="{{ product.item_code | e }}">{{ _('Add to cart') }}</button>
+					{% else %}<a class="esafe-product-link" href="/{{ product.route | e }}">{{ _('View product') }}</a>{% endif %}
+				</article>
+				{% endfor %}
+			</div>
+			{% else %}
+			<div class="esafe-empty"><h3>{{ _('Your next find is waiting.') }}</h3><p>{{ _('Sign in to explore the catalog.') if is_guest and store_settings.login_required_to_view_products else _('Our collection is being prepared. Check back soon for new products.') }}</p>{% if is_guest and store_settings.login_required_to_view_products %}<a class="esafe-button" href="/shop-login">{{ _('Sign in') }}</a>{% endif %}</div>
+			{% endif %}
+			<p id="esafe-cart-status" role="status" aria-live="polite"></p>
+		</section>
+		<section class="esafe-checkout-band"><h2>{{ _('Less time checking out. More time enjoying.') }}</h2><a href="/checkout">{{ _('Continue to checkout') }}</a></section>
+	</main>
+	{% include "webshop/templates/includes/esafe_footer.html" %}
+</div>
+<script src="/assets/webshop/js/esafe_store.js" defer></script>
+{% endblock %}
